@@ -54,14 +54,14 @@ input::placeholder{color:#667681}
 .orb{width:104px;height:104px;border:1px solid rgba(67,217,208,.35);border-radius:28px;background:linear-gradient(145deg,rgba(67,217,208,.17),rgba(67,217,208,.04));margin:0 auto 30px;display:grid;place-items:center;font:500 2.1rem Fraunces,Georgia,serif;color:var(--accent)}
 .breathe{animation:b 8s ease-in-out infinite}
 @keyframes b{50%{transform:translateY(-5px);box-shadow:0 0 38px rgba(67,217,208,.13)}}
-nav{position:fixed;z-index:5;top:0;bottom:0;left:0;width:230px;display:flex;flex-direction:column;justify-content:center;gap:8px;background:rgba(23,30,38,.94);border-right:1px solid var(--line);padding:110px 20px 30px;backdrop-filter:blur(18px)}
-nav button{background:transparent;border:1px solid transparent;text-align:left;width:100%;padding:13px 15px;color:var(--muted);font-size:13px}
+nav{position:fixed;z-index:5;top:0;bottom:0;left:0;width:115px;display:flex;flex-direction:column;justify-content:center;gap:7px;background:rgba(23,30,38,.94);border-right:1px solid var(--line);padding:100px 9px 24px;backdrop-filter:blur(18px)}
+nav button{background:transparent;border:1px solid transparent;text-align:center;width:100%;padding:11px 5px;color:var(--muted);font-size:11px;line-height:1.35;overflow-wrap:anywhere}
 nav button:hover,nav .on{background:rgba(67,217,208,.1);border-color:rgba(67,217,208,.2);color:var(--accent-soft)}
-body.nv main{margin-left:230px;width:calc(100% - 230px);max-width:1050px;padding:94px clamp(32px,6vw,90px) 70px}
-body.nv:before,body.nv:after{left:27px}
+body.nv main{width:min(900px,calc(100% - 155px));margin-left:auto;margin-right:auto;transform:translateX(57.5px);max-width:900px;padding:94px clamp(24px,5vw,70px) 70px}
+body.nv:before,body.nv:after{left:140px}
 @media(max-width:760px){
  body:before{top:18px;left:20px}body:after{top:39px;left:20px;font-size:8px}
- main,body.nv main{width:100%;margin:0;padding:88px 20px 110px}
+ main,body.nv main{width:100%;margin:0;transform:none;padding:88px 20px 110px}
  nav{top:auto;bottom:0;left:0;right:0;width:100%;height:auto;flex-direction:row;justify-content:center;gap:5px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--line);background:rgba(23,30,38,.96)}
  nav button{flex:1;max-width:160px;text-align:center;padding:11px 6px;font-size:11px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
