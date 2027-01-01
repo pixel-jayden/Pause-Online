@@ -69,6 +69,82 @@ body.nv:before,body.nv:after{left:140px}
 }
 @media(max-width:390px){main,body.nv main{padding-left:15px;padding-right:15px}.row{padding:13px}.grid{gap:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Dedicated mobile layout */
+@media (max-width:760px){
+  html,body{min-width:320px}
+  body{font-size:14px;background:var(--bg)}
+  body:before{top:17px;left:18px;font-size:12px}
+  body:after{top:38px;left:18px;font-size:8px;letter-spacing:.09em}
+  main,body.nv main{
+    width:100%;max-width:620px;min-height:100svh;margin:0 auto;
+    padding:88px 20px calc(104px + env(safe-area-inset-bottom,0px));
+    transform:none;
+  }
+  h1{font-size:clamp(2rem,9vw,2.65rem);line-height:1.08;margin-bottom:10px}
+  h2{margin:28px 0 12px;font-size:11px}
+  p{font-size:14px;line-height:1.65;margin:6px 0 18px}
+  label{font-size:12px;margin-top:15px}
+  input:not([type=radio]):not([type=checkbox]),select{
+    min-height:50px;padding:13px 14px;font-size:16px;border-radius:12px;
+  }
+  button{min-height:46px;border-radius:12px;padding:12px 15px}
+  .wide{margin-top:9px}
+  .center{width:100%;max-width:440px;padding-top:5vh}
+  .orb{width:88px;height:88px;border-radius:25px;margin-bottom:25px}
+  .row{
+    gap:11px;padding:14px 14px;margin-bottom:9px;border-radius:14px;
+    min-width:0;align-items:center;
+  }
+  .row>span:first-of-type{min-width:0;overflow-wrap:anywhere}
+  .row small{font-size:11px;line-height:1.45}
+  .row .bar{margin-top:9px}
+  .row>span:last-child{flex-shrink:0}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat{min-width:0;padding:14px;border-radius:14px;font-size:11px}
+  .stat b{font-size:1.8rem;margin:7px 0 3px}
+  .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .chips label{margin:0;min-width:0}
+  .chips span{text-align:center;padding:10px 7px;border-radius:10px;min-height:40px}
+  /* Bottom navigation is a compact phone tab bar */
+  nav{
+    position:fixed;z-index:20;top:auto;bottom:0;left:0;right:0;
+    width:100%;height:auto;min-height:64px;
+    display:flex;flex-direction:row;justify-content:space-around;align-items:stretch;
+    gap:5px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));
+    border:0;border-top:1px solid var(--line);border-radius:17px 17px 0 0;
+    background:rgba(17,24,31,.97);backdrop-filter:blur(22px);
+    box-shadow:0 -8px 28px rgba(0,0,0,.16);
+  }
+  :root[data-theme=light] nav{background:rgba(255,255,255,.97)}
+  nav button{
+    flex:1;width:auto;max-width:180px;min-height:48px;
+    display:flex;align-items:center;justify-content:center;
+    padding:9px 5px;margin:0;border-radius:11px;
+    font-size:11px;line-height:1.2;white-space:nowrap;
+  }
+  nav button.on{background:rgba(67,217,208,.13);border-color:rgba(67,217,208,.24)}
+  body.nv:before{left:18px}
+  body.nv:after{left:18px}
+  /* Milestone rows and controls */
+  #app>.row input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;accent-color:var(--accent)}
+  #app>.row button{min-width:38px;min-height:38px;padding:6px}
+  #app>.row span{overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+  main,body.nv main{padding-left:16px;padding-right:16px}
+  .grid{gap:8px}
+  .stat{padding:12px}
+  .stat b{font-size:1.65rem}
+  .row{padding:13px 12px;gap:9px}
+  nav{padding-left:8px;padding-right:8px}
+  nav button{font-size:10px}
+}
+@media(max-width:350px){
+  .grid{grid-template-columns:1fr 1fr}
+  nav button{font-size:9px;padding-left:2px;padding-right:2px}
+}
+
 </style></head><body>
 <main id="app"></main><nav id="nav"></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
