@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pause</title>
+<meta name="claude:search" content="Pause is a calm goal tracker. You add goals, tick off milestones and see your progress. Sage and forest green design with dark mode.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f0e4;--card:#fffefa;--ink:#1c1c1c;--mute:#5f655d;--main:#4f6d52;--on:#fff;--soft:#dde8d9;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121412;--card:#1c201c;--ink:#e1e3dc;--mute:#a7b0a4;--main:#b2d1b2;--on:#1d371d;--soft:#2c3a2c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121412;--card:#1c201c;--ink:#e1e3dc;--mute:#a7b0a4;--main:#b2d1b2;--on:#1d371d;--soft:#2c3a2c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:32px 20px 110px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 16px}h2{font-size:1rem;margin:28px 0 8px}p{color:var(--mute);margin:4px 0 16px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:14px;padding:12px 18px;background:var(--soft)}
+.go{background:var(--main);color:var(--on);font-weight:500}.wide{width:100%;margin-top:10px}.plain{background:none;color:var(--mute)}
+input:not([type=radio]):not([type=checkbox]),select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--soft);background:var(--card);margin:4px 0 14px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:8px}.row>span:first-of-type{flex:1}.row small{display:block;color:var(--mute)}.row input{width:18px;height:18px;accent-color:var(--main)}
+.bar{height:6px;background:var(--soft);border-radius:6px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--main)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.stat{background:var(--card);border-radius:16px;padding:16px}.stat b{display:block;font-size:1.8rem;color:var(--main)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.chips input{position:absolute;opacity:0}.chips span{display:block;padding:8px 14px;border-radius:20px;background:var(--soft);cursor:pointer}.chips :checked+span{background:var(--main);color:var(--on)}.chips :focus-visible+span,button:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.center{text-align:center}.orb{width:170px;height:170px;border-radius:50%;background:var(--soft);margin:30px auto;display:grid;place-items:center;font-size:2.4rem;font-weight:700;color:var(--main)}.breathe{animation:b 8s ease-in-out infinite}@keyframes b{50%{transform:scale(1.25)}}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:8px;background:var(--card);padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}nav button{background:none;flex:1;max-width:140px}nav .on{background:var(--soft)}
+@media(min-width:900px){nav{top:0;right:auto;width:190px;flex-direction:column;justify-content:flex-start;padding-top:32px}nav button{flex:none;text-align:left}main{padding-bottom:40px}body.nv{padding-left:190px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main id="app"></main><nav id="nav"></nav>
+<script>
+const KEY='pause-web',blank={name:'',done:false,goals:[],dark:null};
+let S={...blank};try{S={...blank,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const C={'🚀 Projects':['Define the scope clearly','Ship a first working version','Hit the halfway mark','Test and refine','Launch it 🎉'],'📚 Learning':['Pick your first resource or course','Finish the first lesson or chapter','Reach the halfway point','Apply what you’ve learned','Finish and reflect 🎉'],'💪 Health':['Set a realistic weekly routine','Complete your first session','Stay consistent for a full week','Push past a plateau','Celebrate the new habit 🎉'],'💰 Money':['Set a clear target amount','Make your first contribution','Reach the halfway mark','Review and adjust your plan','Hit your target 🎉'],'🎨 Creative':['Sketch out the concept','Create a first draft','Get feedback and revise','Polish the details','Share your finished work 🎉']};
+let view=S.done?'home':'welcome',cur,sure=false;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=g=>g.m.length?Math.round(g.m.filter(x=>x[1]).length/g.m.length*100):0;
+const btn=(a,t,c='go wide',v='')=>`<button class="${c}" data-a="${a}" data-v="${v}">${t}</button>`;
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+const row=(a,t,s,r='',v='')=>`<button class="row" data-a="${a}" data-v="${v}"><span>${t}<small>${s}</small></span><span>${r}</span></button>`;
+const stat=(t,v,s)=>`<div class="stat">${t}<b>${v}</b><small>${s}</small></div>`;
+const V={
+welcome:()=>`<div class="center"><div class="orb breathe">❚❚</div><h1>Meet Pause</h1><p>A simple place to keep track of the things that matter to you.</p>${btn('to','Let’s get started','go wide','name')}${btn('skip','Skip intro','plain wide')}</div>`,
+name:()=>`<h1>What should we call you?</h1><p>We’ll use this to greet you.</p><label>Your name<input id="nm" value="${esc(S.name)}"></label>${btn('name','Continue')}`,
+goal:()=>`<h1>${S.done?'Add a new goal':'Add your first goal'}</h1><p>What’s one thing you actually want to focus on?</p><label>Goal<input id="gt" placeholder="e.g. Read 10 books"></label><label>What does progress look like?<input id="gd" placeholder="e.g. 30 minutes a day"></label>Category<div class="chips">${Object.keys(C).map((c,i)=>`<label><input type="radio" name="c" value="${c}" ${i?'':'checked'}><span>${c}</span></label>`).join('')}</div>${btn('add','Save goal')}${S.done?btn('to','Cancel','plain wide','home'):''}`,
+home:()=>{const h=new Date().getHours();return`<p>Good ${h<12?'morning':h<18?'afternoon':'evening'}${S.name?', '+esc(S.name):''} 👋</p><h1>Your goals</h1><h2>Active goals</h2>${S.goals.map(g=>row('open',esc(g.t),esc(g.d)+bar(pct(g)),pct(g)+'%',g.id)).join('')||'<p>No goals yet. Start by adding one.</p>'}${btn('to','Add a new goal','wide','goal')}`},
+detail:()=>{const g=S.goals.find(g=>g.id==cur);return`${btn('to','← Back to goals','plain','home')}<h1>${esc(g.t)}</h1><p>${esc(g.d)}</p>Progress ${pct(g)}%${bar(pct(g))}<h2>Milestones</h2>${g.m.map((m,i)=>`<div class="row"><input type="checkbox" data-a="tick" data-v="${i}" ${m[1]?'checked':''} aria-label="Done"><span>${esc(m[0])}</span>${btn('rm','✕','plain',i)}</div>`).join('')}<input id="ms" placeholder="New milestone">${btn('ms','Add milestone','wide')}${btn('del',sure?'Tap again to delete':'Delete goal','plain wide')}`},
+insights:()=>{const ms=S.goals.flatMap(g=>g.m),d=ms.filter(x=>x[1]).length;return`<h1>Your progress</h1><div class="grid">${stat('Goals',S.goals.length,'Active right now')}${stat('Overall progress',(ms.length?Math.round(d/ms.length*100):0)+'%',d+' of '+ms.length+' milestones')}${stat('Goals finished',S.goals.filter(g=>pct(g)==100).length,'Every milestone done')}</div><h2>Per goal</h2>${S.goals.map(g=>row('open',esc(g.t),bar(pct(g)),pct(g)+'%',g.id)).join('')||'<p>No goals to track yet.</p>'}`},
+settings:()=>`<h1>Settings</h1><h2>You</h2><label>Name<input data-a="rename" value="${esc(S.name)}"></label>${row('dark','Dark mode','Switch the theme','◐')}<h2>Data</h2>${row('reset',sure?'Tap again to reset':'Reset app','Clear all goals and start fresh','›')}`
+};
+function render(){
+ if(S.dark!==null)document.documentElement.dataset.theme=S.dark?'dark':'light';else delete document.documentElement.dataset.theme;
+ $('#app').innerHTML=V[view]();
+ const nv=S.done;document.body.classList.toggle('nv',nv);$('#nav').hidden=!nv;$('#nav').style.display=nv?'':'none';
+ $('#nav').innerHTML=[['home','🎯 Goals'],['insights','📊 Insights'],['settings','⚙️ Settings']].map(n=>btn('to',n[1],view==n[0]?'on':'',n[0])).join('');
+}
+const A={
+to:v=>view=v,skip:()=>{S.done=true;view='home'},
+name:()=>{S.name=$('#nm').value.trim();view='goal'},
+add:()=>{const t=$('#gt').value.trim();if(!t){$('#gt').focus();return}S.goals.push({id:Date.now(),t,d:$('#gd').value.trim(),m:C[$('[name=c]:checked').value].map(x=>[x,false])});S.done=true;view='home'},
+open:v=>{cur=v;view='detail'},
+tick:v=>{const m=S.goals.find(g=>g.id==cur).m[v];m[1]=!m[1]},
+rm:v=>S.goals.find(g=>g.id==cur).m.splice(v,1),
+ms:()=>{const t=$('#ms').value.trim();if(t)S.goals.find(g=>g.id==cur).m.push([t,false])},
+del:()=>{if(!sure)return sure='keep';S.goals=S.goals.filter(g=>g.id!=cur);view='home'},
+dark:()=>S.dark=!(S.dark??matchMedia('(prefers-color-scheme: dark)').matches),
+reset:()=>{if(!sure)return sure='keep';S={...blank,goals:[]};view='welcome'}
+};
+function act(el){const a=el.dataset.a;if(a!='del'&&a!='reset')sure=false;A[a](el.matches('input,select')&&el.type!='checkbox'?el.value:el.dataset.v);if(sure=='keep')sure=true;else sure=false;save();render()}
+addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&(el.tagName=='BUTTON'||el.type=='checkbox'))act(el)});
+addEventListener('change',e=>{if(e.target.matches('input[data-a=rename]'))act(e.target)});
+addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('input')){const b=$('#app .go.wide,#app [data-a=ms]');if(b&&!e.target.dataset.a)b.click()}});
+render();
+</script></body></html>
