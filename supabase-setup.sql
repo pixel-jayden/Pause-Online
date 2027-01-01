@@ -6,6 +6,8 @@ create table if not exists public.pause_data (
   updated_at timestamptz not null default now()
 );
 alter table public.pause_data enable row level security;
+revoke all on table public.pause_data from anon;
+grant select, insert, update on table public.pause_data to authenticated;
 drop policy if exists "Users can read their own Pause data" on public.pause_data;
 create policy "Users can read their own Pause data"
   on public.pause_data for select to authenticated
