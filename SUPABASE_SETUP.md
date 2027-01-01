@@ -12,6 +12,8 @@ Pause uses Supabase for email/password authentication and private cloud storage.
 2. Open `supabase-setup.sql` in this repository and copy its contents into a new SQL query.
 3. Run the query. It creates `pause_data` and Row Level Security policies so each signed-in user can only read and change their own row.
 
+Before testing email confirmation, open Authentication → URL Configuration in Supabase and add the URL where you host Pause to the allowed Site URL / Redirect URLs. This lets confirmation links return to your app.
+
 ## 3. Connect Pause
 1. Open the Pause website.
 2. Paste the Project URL and publishable/anon public key into the connection screen.
