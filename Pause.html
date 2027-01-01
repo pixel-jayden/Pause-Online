@@ -23,10 +23,15 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;g
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <main id="app"></main><nav id="nav"></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const KEY='pause-web',blank={name:'',done:false,goals:[],dark:null};
-let S={...blank};try{S={...blank,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const KEY='pause-web',CFG='pause-supabase-config',blank={name:'',done:false,goals:[],dark:null};
+let S={...blank},user=null,client=null,notice='',saveTimer=null;
+let config={url:'',key:''};try{config={...config,...JSON.parse(localStorage.getItem(CFG)||'{}')}}catch(e){}
+try{if(config.url&&config.key)client=window.supabase.createClient(config.url,config.key)}catch(e){}
+const save=()=>{if(!client||!user)return;clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{const {error}=await client.from('pause_data').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;notice='All changes saved'}catch(e){notice='Cloud save failed: '+e.message}},500)};
+async function loadUserData(){if(!client||!user)return;try{const {data,error}=await client.from('pause_data').select('data').eq('user_id',user.id).maybeSingle();if(error)throw error;if(data&&data.data){S={...blank,...data.data}}else{let legacy=null;try{legacy=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(legacy){S={...blank,...legacy};const {error:writeError}=await client.from('pause_data').upsert({user_id:user.id,data:S},{onConflict:'user_id'});if(writeError)throw writeError;localStorage.removeItem(KEY)}else S={...blank}}}catch(e){notice='Could not load saved data: '+e.message}view=S.done?'home':'welcome';render()}
+async function initAuth(){if(!client){view='setup';render();return}const {data}=await client.auth.getSession();if(data.session){user=data.session.user;await loadUserData()}else{view='auth';render()}client.auth.onAuthStateChange(async(_event,session)=>{user=session?session.user:null;if(user)await loadUserData();else{S={...blank};view='auth';render()}})}
 const C={'🚀 Projects':['Define the scope clearly','Ship a first working version','Hit the halfway mark','Test and refine','Launch it 🎉'],'📚 Learning':['Pick your first resource or course','Finish the first lesson or chapter','Reach the halfway point','Apply what you’ve learned','Finish and reflect 🎉'],'💪 Health':['Set a realistic weekly routine','Complete your first session','Stay consistent for a full week','Push past a plateau','Celebrate the new habit 🎉'],'💰 Money':['Set a clear target amount','Make your first contribution','Reach the halfway mark','Review and adjust your plan','Hit your target 🎉'],'🎨 Creative':['Sketch out the concept','Create a first draft','Get feedback and revise','Polish the details','Share your finished work 🎉']};
 let view=S.done?'home':'welcome',cur,sure=false;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -36,28 +41,35 @@ const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
 const row=(a,t,s,r='',v='')=>`<button class="row" data-a="${a}" data-v="${v}"><span>${t}<small>${s}</small></span><span>${r}</span></button>`;
 const stat=(t,v,s)=>`<div class="stat">${t}<b>${v}</b><small>${s}</small></div>`;
 const V={
+setup:()=>`<h1>Connect Pause</h1><p>Enter your Supabase project details to enable private cloud accounts.</p><label>Project URL<input id="sbUrl" type="url" placeholder="https://your-project.supabase.co" value="${esc(config.url)}"></label><label>Public anon key<input id="sbKey" value="${esc(config.key)}" placeholder="Supabase publishable / anon key"></label>${btn('configure','Connect Supabase')}<p>First, create a Supabase project and run the SQL setup file in the repository.</p>`,
+auth:()=>`<div class="center"><div class="orb">❚❚</div><h1>Welcome to Pause</h1><p>Sign in to your private goals or create an account.</p></div><label>Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>${btn('login','Sign in')}${btn('signup','Create account','wide')}<p>${esc(notice)}</p>`,
 welcome:()=>`<div class="center"><div class="orb breathe">❚❚</div><h1>Meet Pause</h1><p>A simple place to keep track of the things that matter to you.</p>${btn('to','Let’s get started','go wide','name')}${btn('skip','Skip intro','plain wide')}</div>`,
 name:()=>`<h1>What should we call you?</h1><p>We’ll use this to greet you.</p><label>Your name<input id="nm" value="${esc(S.name)}"></label>${btn('name','Continue')}`,
 goal:()=>`<h1>${S.done?'Add a new goal':'Add your first goal'}</h1><p>What’s one thing you actually want to focus on?</p><label>Goal<input id="gt" placeholder="e.g. Read 10 books"></label><label>What does progress look like?<input id="gd" placeholder="e.g. 30 minutes a day"></label>Category<div class="chips">${Object.keys(C).map((c,i)=>`<label><input type="radio" name="c" value="${c}" ${i?'':'checked'}><span>${c}</span></label>`).join('')}</div>${btn('add','Save goal')}${S.done?btn('to','Cancel','plain wide','home'):''}`,
 home:()=>{const h=new Date().getHours();return`<p>Good ${h<12?'morning':h<18?'afternoon':'evening'}${S.name?', '+esc(S.name):''} 👋</p><h1>Your goals</h1><h2>Active goals</h2>${S.goals.map(g=>row('open',esc(g.t),esc(g.d)+bar(pct(g)),pct(g)+'%',g.id)).join('')||'<p>No goals yet. Start by adding one.</p>'}${btn('to','Add a new goal','wide','goal')}`},
 detail:()=>{const g=S.goals.find(g=>g.id==cur);return`${btn('to','← Back to goals','plain','home')}<h1>Edit goal</h1><label>Goal name<input id="editTitle" value="${esc(g.t)}"></label><label>What does the progress look like?<input id="editDesc" value="${esc(g.d)}"></label>${btn('savegoal','Save changes','go wide')}<p>Progress: ${pct(g)}%</p>${bar(pct(g))}<h2>Milestones</h2>${g.m.map((m,i)=>`<div class="row"><input type="checkbox" data-a="tick" data-v="${i}" ${m[1]?'checked':''} aria-label="Done"><span>${esc(m[0])}</span>${btn('rm','✕','plain',i)}</div>`).join('')}<input id="ms" placeholder="New milestone">${btn('ms','Add milestone','wide')}${btn('del',sure?'Tap again to delete':'Delete goal','plain wide')}`},
 insights:()=>{const ms=S.goals.flatMap(g=>g.m),d=ms.filter(x=>x[1]).length;return`<h1>Your progress</h1><div class="grid">${stat('Goals',S.goals.length,'Active right now')}${stat('Overall progress',(ms.length?Math.round(d/ms.length*100):0)+'%',d+' of '+ms.length+' milestones')}${stat('Goals finished',S.goals.filter(g=>pct(g)==100).length,'Every milestone done')}</div><h2>Per goal</h2>${S.goals.map(g=>row('open',esc(g.t),bar(pct(g)),pct(g)+'%',g.id)).join('')||'<p>No goals to track yet.</p>'}`},
-settings:()=>`<h1>Settings</h1><h2>You</h2><label>Name<input data-a="rename" value="${esc(S.name)}"></label>${row('dark','Dark mode','Switch the theme','◐')}<h2>Data</h2>${row('reset',sure?'Tap again to reset':'Reset app','Clear all goals and start fresh','›')}`
+settings:()=>`<h1>Settings</h1><p>${esc(user&&user.email||'')} · ${esc(notice)}</p>${btn('logout','Sign out','plain wide')}<h2>You</h2><label>Name<input data-a="rename" value="${esc(S.name)}"></label>${row('dark','Dark mode','Switch the theme','◐')}<h2>Data</h2>${row('reset',sure?'Tap again to reset':'Reset app','Clear all goals and start fresh','›')}`
 };
 function render(){
+ if(!client){$('#app').innerHTML=V.setup();$('#nav').style.display='none';return}
+ if(!user){$('#app').innerHTML=V.auth();$('#nav').style.display='none';return}
  if(S.dark!==null)document.documentElement.dataset.theme=S.dark?'dark':'light';else delete document.documentElement.dataset.theme;
  $('#app').innerHTML=V[view]();
  const nv=S.done;document.body.classList.toggle('nv',nv);$('#nav').hidden=!nv;$('#nav').style.display=nv?'':'none';
  $('#nav').innerHTML=[['home','🎯 Goals'],['insights','📊 Insights'],['settings','⚙️ Settings']].map(n=>btn('to',n[1],view==n[0]?'on':'',n[0])).join('');
 }
 const A={
+configure:()=>{const url=$('#sbUrl').value.trim().replace(/\/$/,'');const key=$('#sbKey').value.trim();if(!url||!key){notice='Enter both values.';render();return}try{client=window.supabase.createClient(url,key);config={url,key};localStorage.setItem(CFG,JSON.stringify(config));notice='Connected. Sign in or create an account.';view='auth'}catch(e){notice=e.message;view='setup'}},
+login:async()=>{const email=$('#email').value.trim(),password=$('#password').value;if(!email||!password){notice='Enter your email and password.';render();return}const {error}=await client.auth.signInWithPassword({email,password});if(error){notice=error.message;render()}},
+signup:async()=>{const email=$('#email').value.trim(),password=$('#password').value;if(!email||password.length<6){notice='Enter an email and password of at least 6 characters.';render();return}const {data,error}=await client.auth.signUp({email,password});notice=error?error.message:(data.session?'Account created.':'Check your email to confirm your account, then sign in.');render()},
+logout:async()=>{await client.auth.signOut();user=null;S={...blank};view='auth';render()},
 to:v=>view=v,skip:()=>{S.done=true;view='home'},
 name:()=>{S.name=$('#nm').value.trim();view='goal'},
 add:()=>{const t=$('#gt').value.trim();if(!t){$('#gt').focus();return}S.goals.push({id:Date.now(),t,d:$('#gd').value.trim(),m:C[$('[name=c]:checked').value].map(x=>[x,false])});S.done=true;view='home'},
 open:v=>{cur=v;view='detail'},
 savegoal:()=>{const g=S.goals.find(g=>g.id==cur);if(!g)return;const t=$('#editTitle').value.trim();if(!t){$('#editTitle').focus();return}g.t=t;g.d=$('#editDesc').value.trim()},
 tick:v=>{const m=S.goals.find(g=>g.id==cur).m[v];m[1]=!m[1]},
-rm:v=>S.goals.find(g=>g.id==cur).m.splice(v,1),
 ms:()=>{const t=$('#ms').value.trim();if(t)S.goals.find(g=>g.id==cur).m.push([t,false])},
 rm:v=>{const g=S.goals.find(g=>g.id==cur);if(g)g.m.splice(Number(v),1)},
 rename:v=>{S.name=String(v||'').trim()},
@@ -65,9 +77,9 @@ del:()=>{if(!sure)return sure='keep';S.goals=S.goals.filter(g=>g.id!=cur);view='
 dark:()=>S.dark=!(S.dark??matchMedia('(prefers-color-scheme: dark)').matches),
 reset:()=>{if(!sure)return sure='keep';S={...blank,goals:[]};view='welcome'}
 };
-function act(el){const a=el.dataset.a;if(!a||typeof A[a]!=='function')return;if(a!='del'&&a!='reset')sure=false;A[a](el.matches('input,select')&&el.type!='checkbox'?el.value:el.dataset.v);if(sure=='keep')sure=true;else sure=false;save();render()}
+async function act(el){const a=el.dataset.a;if(!a||typeof A[a]!=='function')return;if(a!='del'&&a!='reset')sure=false;await A[a](el.matches('input,select')&&el.type!='checkbox'?el.value:el.dataset.v);if(sure=='keep')sure=true;else sure=false;save();render()}
 addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&(el.tagName=='BUTTON'||el.type=='checkbox'))act(el)});
 addEventListener('change',e=>{if(e.target.matches('input[data-a=rename]'))act(e.target)});
 addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('input')){const b=$('#app .go.wide,#app [data-a=ms]');if(b&&!e.target.dataset.a)b.click()}});
-render();
+initAuth();
 </script></body></html>
