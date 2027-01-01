@@ -17,8 +17,8 @@
 }
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% 0%,rgba(67,217,208,.08),transparent 34%),var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif;letter-spacing:-.01em}
-body:before{content:"PAUSE";position:fixed;top:25px;left:30px;z-index:4;font:700 13px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:var(--accent)}
-body:after{content:"A LITTLE SPACE TO MAKE PROGRESS";position:fixed;top:47px;left:30px;z-index:4;font:10px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--muted)}
+body:before{content:"PAUSE";position:absolute;top:25px;left:30px;z-index:4;font:700 13px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:var(--accent);pointer-events:none}
+body:after{content:"A LITTLE SPACE TO MAKE PROGRESS";position:absolute;top:47px;left:30px;z-index:4;font:10px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:var(--muted);pointer-events:none}
 main{width:min(100%,820px);margin:0 auto;padding:104px 34px 100px;min-height:100vh}
 h1{font:500 clamp(2.1rem,5vw,3.1rem)/1.12 Fraunces,Georgia,serif;letter-spacing:-.045em;margin:0 0 13px;color:var(--ink)}
 h2{font:600 12px/1.3 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--accent-soft);margin:34px 0 14px}
