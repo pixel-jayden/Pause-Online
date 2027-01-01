@@ -1,29 +1,29 @@
-# Setting up Pause cloud accounts
+# Pause cloud accounts
 
-Pause uses Supabase for email/password authentication and private cloud storage.
+Pause uses one centrally configured Supabase project for all users. Visitors do **not** need to create or connect their own Supabase projects.
 
-## 1. Create a Supabase project
-1. Create a project at https://supabase.com/dashboard.
-2. Open Project Settings → API (or Data API).
-3. Copy the Project URL and the publishable/anon public key. Never use a service-role key in this website.
+## Shared project configuration
 
-## 2. Create the private data table
-1. In the Supabase dashboard, open SQL Editor.
-2. Open `supabase-setup.sql` in this repository and copy its contents into a new SQL query.
-3. Run the query. It creates `pause_data` and Row Level Security policies so each signed-in user can only read and change their own row.
+The website is configured with the project's URL and its Supabase publishable key. A publishable key is designed to be included in public browser applications; it is not an administrative secret.
 
-Before testing email confirmation, open Authentication → URL Configuration in Supabase and add the URL where you host Pause to the allowed Site URL / Redirect URLs. This lets confirmation links return to your app.
+**Never put a Supabase secret key or service-role key in this repository or browser code.**
 
-## 3. Connect Pause
-1. Open the Pause website.
-2. Paste the Project URL and publishable/anon public key into the connection screen.
-3. Create an account with your email and a password, then confirm the email if Supabase asks you to.
-4. Sign in. Goals and milestones are saved to that account in the cloud.
+## One-time Supabase setup
 
-The project URL and public anon key are stored in this browser so the app can reconnect. They are not passwords. Do not put a Supabase service-role key in the website.
+1. Open the Supabase project dashboard for the project configured in `index.html`.
+2. In **SQL Editor**, run the contents of `supabase-setup.sql`. This creates the `pause_data` table and its Row Level Security (RLS) policies.
+3. In **Authentication → URL Configuration**, set the Site URL to the published Pause website and add that URL to the allowed Redirect URLs.
+4. In **Authentication → Providers**, ensure Email sign-in is enabled. Configure email confirmation according to your preference.
 
-## Data isolation
-Every row is keyed to the authenticated Supabase user ID. The SQL policies enforce that users can only access their own row, even if they try to call the database directly.
+## How user data is protected
+
+- Users sign in with their own email and password through Supabase Auth.
+- Each user's saved Pause data is stored against their authenticated user ID.
+- RLS policies restrict reading, inserting, and updating rows to the authenticated owner (`auth.uid() = user_id`).
+- The website uses only the publishable key. Do not grant browser clients access with a service-role or secret key.
+
+Review the policies in `supabase-setup.sql` before launching publicly. Test with two separate accounts and verify that neither account can read or change the other's row.
 
 ## Existing browser data
-If the original Pause app has data saved in this browser, it is copied to the first account that signs in on this browser, then the old shared local copy is removed. If multiple people have already used the old app on the same browser, export or separate that data before the first account signs in.
+
+If an older version of Pause has data saved in this browser, the app may migrate that local data to the first account that signs in on this browser. If multiple people have used the old app on the same browser, separate or export that data before signing in.
