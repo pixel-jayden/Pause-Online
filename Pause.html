@@ -61,8 +61,8 @@ function render(){
 }
 const A={
 configure:()=>{const url=$('#sbUrl').value.trim().replace(/\/$/,'');const key=$('#sbKey').value.trim();if(!url||!key){notice='Enter both values.';render();return}try{client=window.supabase.createClient(url,key);config={url,key};localStorage.setItem(CFG,JSON.stringify(config));notice='Connected. Sign in or create an account.';view='auth'}catch(e){notice=e.message;view='setup'}},
-login:async()=>{const email=$('#email').value.trim(),password=$('#password').value;if(!email||!password){notice='Enter your email and password.';render();return}const {error}=await client.auth.signInWithPassword({email,password});if(error){notice=error.message;render()}},
-signup:async()=>{const email=$('#email').value.trim(),password=$('#password').value;if(!email||password.length<6){notice='Enter an email and password of at least 6 characters.';render();return}const {data,error}=await client.auth.signUp({email,password});notice=error?error.message:(data.session?'Account created.':'Check your email to confirm your account, then sign in.');render()},
+login:async()=>{const email=$('#email').value.trim(),password=$('#password').value;if(!email||!password){notice='Enter your email and password.';render();return}const {data,error}=await client.auth.signInWithPassword({email,password});if(error){notice=error.message;render();return}user=data.user;await loadUserData()},
+signup:async()=>{const email=$('#email').value.trim(),password=$('#password').value;if(!email||password.length<6){notice='Enter an email and password of at least 6 characters.';render();return}const {data,error}=await client.auth.signUp({email,password});if(error){notice=error.message;render();return}if(data.session){user=data.user;await loadUserData()}else{notice='Check your email to confirm your account, then sign in.';render()}},
 logout:async()=>{await client.auth.signOut();user=null;S={...blank};view='auth';render()},
 to:v=>view=v,skip:()=>{S.done=true;view='home'},
 name:()=>{S.name=$('#nm').value.trim();view='goal'},
