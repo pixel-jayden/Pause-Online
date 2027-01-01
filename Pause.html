@@ -58,11 +58,13 @@ open:v=>{cur=v;view='detail'},
 tick:v=>{const m=S.goals.find(g=>g.id==cur).m[v];m[1]=!m[1]},
 rm:v=>S.goals.find(g=>g.id==cur).m.splice(v,1),
 ms:()=>{const t=$('#ms').value.trim();if(t)S.goals.find(g=>g.id==cur).m.push([t,false])},
+rm:v=>{const g=S.goals.find(g=>g.id==cur);if(g)g.m.splice(Number(v),1)},
+rename:v=>{S.name=String(v||'').trim()},
 del:()=>{if(!sure)return sure='keep';S.goals=S.goals.filter(g=>g.id!=cur);view='home'},
 dark:()=>S.dark=!(S.dark??matchMedia('(prefers-color-scheme: dark)').matches),
 reset:()=>{if(!sure)return sure='keep';S={...blank,goals:[]};view='welcome'}
 };
-function act(el){const a=el.dataset.a;if(a!='del'&&a!='reset')sure=false;A[a](el.matches('input,select')&&el.type!='checkbox'?el.value:el.dataset.v);if(sure=='keep')sure=true;else sure=false;save();render()}
+function act(el){const a=el.dataset.a;if(!a||typeof A[a]!=='function')return;if(a!='del'&&a!='reset')sure=false;A[a](el.matches('input,select')&&el.type!='checkbox'?el.value:el.dataset.v);if(sure=='keep')sure=true;else sure=false;save();render()}
 addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&(el.tagName=='BUTTON'||el.type=='checkbox'))act(el)});
 addEventListener('change',e=>{if(e.target.matches('input[data-a=rename]'))act(e.target)});
 addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('input')){const b=$('#app .go.wide,#app [data-a=ms]');if(b&&!e.target.dataset.a)b.click()}});
